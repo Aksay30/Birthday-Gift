@@ -1171,7 +1171,8 @@ body.reel-open .sound, body.overlay-open .sound { display: none; }
   background: #fbf5e6 repeating-linear-gradient(to bottom, transparent 0, transparent 19px, rgba(120,150,200,.22) 19px, rgba(120,150,200,.22) 20px);
   box-shadow: inset 0 0 18px rgba(160,120,60,.18); }
 .pics.scrap::before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; width: 1px; background: rgba(220,110,110,.35); }
-.pics.scrap .cpola { width: min(16vw, 72px); margin: 0 -3px; padding: 3px 3px 13px; border-radius: 1px; box-shadow: 0 3px 7px rgba(60,40,20,.3); }
+.pics.scrap .cpola { display: none; width: min(16vw, 72px); margin: 0 -3px; padding: 3px 3px 13px; border-radius: 1px; box-shadow: 0 3px 7px rgba(60,40,20,.3); }
+.pics.scrap .cpola.active { display: block; }
 .pics.scrap .cpola:nth-child(1) { --r: -8deg; margin-top: 8px; }
 .pics.scrap .cpola:nth-child(2) { --r: 4deg; margin-top: 0; z-index: 1; }
 .pics.scrap .cpola:nth-child(3) { --r: -3deg; margin-top: 9px; z-index: 2; }
@@ -1423,18 +1424,19 @@ var CONFIG = {
   poemSong: "sounds/gift3-bgm.mp3",   // music for box 3 (the kavidhai): starts when the box is tapped; fades out at its end and gently starts again
   songStart: 0,                  // start the song at this many seconds (e.g. 42 to jump to the chorus)
 
-  // Gift one: the photo story. Photos go in the "photos" folder as photo1, photo2 … photo8, in the order they appear.
+  // Gift one: the photo story. Photos go in the "photos" folder as photo1, photo2 … photo9, in the order they appear.
   // .jpg, .jpeg, .png or .webp all work (capital letters too): the page tries each one.
   photoSeconds: 4.5,             // used only if the song can't play; with the song, photos are timed to end with it
   photos: [
     { src: "Photos/photo1.jpg", caption: "The very first one" },
     { src: "Photos/photo2.jpg", caption: "That smile, though" },
-    { src: "Photos/photo3.jpeg", caption: "Caught you mid-laugh" },
+    { src: "Photos/photo3.jpeg", caption: "Happiness looks good on you" },
     { src: "Photos/photo4.jpg", caption: "The trip we still talk about" },
     { src: "Photos/photo5.jpeg", caption: "Main character energy" },
     { src: "Photos/photo6.jpg", caption: "Proof you can't pose" },
     { src: "Photos/photo7.webp", caption: "Our usual spot" },
     { src: "Photos/Photo8.jpeg", caption: "Still my favourite" },
+    { src: "Photos/photo9.jpeg", caption: "A smile i'll never get tired of seeing" },
   ],
 
   // The birthday ride: Bus 28 starts here and drops one gift at each stop.
@@ -1481,7 +1483,7 @@ var CONFIG = {
       // Your funny photos, sent by you in "All of us" after the group photos and before your closing line.
       // A caption per photo is optional ("" = none); it writes itself on the polaroid as the photo lifts.
       funny: { text: "Evidence that you're not always this pretty 😂\nYour other side, the one I love just as much.",
-        photos: [ { src: "Photos/funny1.jpg", caption: "Caught in 4K 📸" }, { src: "Photos/funny2.jpg", caption: "No filter" },
+        photos: [ { src: "Photos/funny1.jpg", caption: "Caught in 4K 📸" }, { src: "Photos/funny2.jpeg", caption: "No filter" },
                   { src: "Photos/funny3.jpg", caption: "Rare footage" }, { src: "Photos/funny4.jpg", caption: "Unedited 😂" } ] },
     },
     {
@@ -5255,10 +5257,20 @@ function liftSeq(pw, m, staged) {   // staged: each photo finishes loading just 
       return;
     }
     var src = fr[j], p = m.pics[j], tilt = j % 2 ? 2 : -2; j++;
+    if (staged && m.scrap) {
+      Array.prototype.forEach.call(fr, function (e) { e.classList.remove("active"); });
+      src.classList.add("active");
+      var nextImg = src.querySelector("img");
+      if (!nextImg.src) nextImg.src = p.src;
+    }
     function up() {
       if (!alive()) return;
       dim.classList.add("on");
-      liftOne(src, p, tilt, alive, function () { if (staged) dim.classList.remove("on"); setTimeout(one, staged ? 600 : 350); });
+      liftOne(src, p, tilt, alive, function () {
+        if (staged) dim.classList.remove("on");
+        if (staged && m.scrap && j < fr.length) src.classList.remove("active");
+        setTimeout(one, staged ? 600 : 350);
+      });
     }
     if (staged && src.classList.contains("loading")) {          // this one's turn: its ring fills, it comes into focus, then lifts
       src.style.setProperty("--rd", "0s"); src.classList.remove("wait");
@@ -5343,6 +5355,10 @@ function chatShowMsg(k, fresh, mo) {
       f.setAttribute("aria-label", "Open photo " + (j + 1) + " of " + m.pics.length);
       f.innerHTML = '<span class="pf"><img alt=""><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle class="fill" cx="18" cy="18" r="15"/></svg></span>';
       var im = f.querySelector("img"); im.alt = p.cap || "Photo " + (j + 1); im.src = p.src;
+      if (m.scrap) {
+        im.removeAttribute("src");
+        if (j === 0) { f.classList.add("active"); im.src = p.src; }
+      }
       if (m.scrap) f.insertAdjacentHTML("afterbegin", '<span class="tape t' + (j % 4 + 1) + '"></span>');
       f.addEventListener("click", function () { liftSeq(pw, m); });   // a tap plays the photos again
       pw.appendChild(f);
