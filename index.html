@@ -1177,6 +1177,48 @@ body.reel-open .sound, body.overlay-open .sound { display: none; }
 .pics.scrap .cpola:nth-child(2) { --r: 4deg; margin-top: 0; z-index: 1; }
 .pics.scrap .cpola:nth-child(3) { --r: -3deg; margin-top: 9px; z-index: 2; }
 .pics.scrap .cpola:nth-child(4) { --r: 7deg; margin-top: 2px; }
+.pics.scrap { align-items: center; }
+.pics.scrap .cpola .pf { background: #fff; }
+.pics.scrap .cpola .pf img, .clift.whole .pf img { object-fit: contain; }   /* the whole photo, never cropped */
+.clift.whole .pf { background: #fff; }
+/* the photos land in a messy pile on the page, one on top of the other */
+.pics.scrap { display: block; width: min(62vw, 250px); height: 150px; padding: 0; }
+.pics.scrap .cpola { position: absolute; left: calc(50% + var(--x, 0px)); top: var(--y, 16px); margin: 0 0 0 calc(min(16vw, 72px) / -2); }
+.pics.scrap .cpola:nth-child(1) { --x: -44px; --y: 22px; --r: -12deg; margin-top: 0; }
+.pics.scrap .cpola:nth-child(2) { --x: -14px; --y: 10px; --r: 7deg; margin-top: 0; }
+.pics.scrap .cpola:nth-child(3) { --x: 14px; --y: 24px; --r: -5deg; margin-top: 0; }
+.pics.scrap .cpola:nth-child(4) { --x: 42px; --y: 12px; --r: 11deg; margin-top: 0; }
+.pics.scrap .cpola.piled { display: block; }
+.pics.scrap .cpola.active { z-index: 5; }
+/* a little joke on each funny photo while it is up */
+.clift .fxl { position: absolute; inset: 0; pointer-events: none; }
+.cflash { position: absolute; inset: 0; z-index: 7; background: #fff; opacity: 0; pointer-events: none; animation: fxFlash .6s ease-out forwards; }
+@keyframes fxFlash { 8% { opacity: .9; } 100% { opacity: 0; } }
+.clift.fx-flash .pf img { filter: blur(8px); transition: filter .18s ease; }
+.clift.fx-flash.shot .pf img { filter: none; }
+.clift.fx-filter .pf img { filter: saturate(1.4) brightness(1.14) contrast(.86) blur(.7px); transition: filter .25s ease; }
+.clift.fx-filter .fxl.glow { background: linear-gradient(160deg, rgba(255,140,200,.38), rgba(255,215,240,.12)); transition: opacity .25s ease; }
+.clift.fx-filter .spk { position: absolute; font-size: 20px; animation: twk 1s ease-in-out infinite alternate; }
+@keyframes twk { from { opacity: .3; transform: scale(.7); } to { opacity: 1; transform: scale(1.1); } }
+.clift.fx-filter .fbadge { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); padding: 3px 10px; border-radius: 99px;
+  background: rgba(255,255,255,.85); color: #c2407a; font: 700 11px var(--body); letter-spacing: .04em; white-space: nowrap; }
+.clift.fx-filter.pop .pf img { filter: none; }
+.clift.fx-filter.pop .fxl { opacity: 0; transition: opacity .2s ease; }
+.clift.pop .pf { animation: fxPop .35s ease; }
+@keyframes fxPop { 40% { transform: scale(1.04); } }
+.clift.fx-rec .pf img { filter: sepia(.35) contrast(1.15) saturate(.8); }
+.clift.fx-rec .fxl.scan { background: repeating-linear-gradient(to bottom, rgba(0,0,0,.13) 0 1px, transparent 1px 3px); }
+.clift.fx-rec .rec, .clift.fx-rec .tc { position: absolute; font: 700 13px ui-monospace, Menlo, Consolas, monospace; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+.clift.fx-rec .rec { left: 10px; top: 8px; }
+.clift.fx-rec .rec i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; background: #ff3b3b; animation: recBlink 1s steps(1) infinite; }
+@keyframes recBlink { 50% { opacity: 0; } }
+.clift.fx-rec .tc { right: 10px; bottom: 8px; }
+.cedit { position: absolute; left: 50%; bottom: 10px; display: flex; gap: 14px; padding: 7px 14px; border-radius: 99px; background: rgba(20,16,36,.86);
+  font-size: 18px; line-height: 1; opacity: 0; transform: translate(-50%, 160%); transition: transform .45s cubic-bezier(.3,1.3,.5,1), opacity .3s ease; }
+.cedit.show { opacity: 1; transform: translate(-50%, 0); }
+.cedit.no { animation: fxNo .5s ease; }
+@keyframes fxNo { 20%, 60% { margin-left: -9px; } 40%, 80% { margin-left: 9px; } }
+.cedit.gone { opacity: 0; transform: translate(-50%, 160%); }
 .pics.scrap .ring { width: 26px; height: 26px; margin: -13px 0 0 -13px; }
 .tape { position: absolute; z-index: 1; left: 50%; top: -6px; width: 34px; height: 11px; margin-left: -17px; opacity: .9; pointer-events: none;
   transform: rotate(var(--t, -4deg)); box-shadow: 0 1px 2px rgba(0,0,0,.12); clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 2% 96%, 0 50%); }
@@ -1483,8 +1525,10 @@ var CONFIG = {
       // Your funny photos, sent by you in "All of us" after the group photos and before your closing line.
       // A caption per photo is optional ("" = none); it writes itself on the polaroid as the photo lifts.
       funny: { text: "Evidence that you're not always this pretty 😂\nYour other side, the one I love just as much.",
-        photos: [ { src: "Photos/funny1.jpg", caption: "Caught in 4K 📸" }, { src: "Photos/funny2.jpeg", caption: "No filter" },
-                  { src: "Photos/funny3.jpg", caption: "Rare footage" }, { src: "Photos/funny4.jpg", caption: "Unedited 😂" } ] },
+        // fx: a little joke while each photo is up: "flash" (camera flash), "filter" (beauty filter that pops off),
+        // "rec" (old video recording), "edit" (an editing toolbar that gives up). Leave fx out for none.
+        photos: [ { src: "Photos/funny1.jpg", caption: "Caught in 4K 📸", fx: "flash" }, { src: "Photos/funny2.jpeg", caption: "No filter", fx: "filter" },
+                  { src: "Photos/funny3.jpg", caption: "Rare footage", fx: "rec" }, { src: "Photos/funny4.jpg", caption: "Unedited 😂", fx: "edit" } ] },
     },
     {
       tag: "For your heart",
@@ -5059,7 +5103,7 @@ function openChat(i) {
   // your own message: the last bubble in the "All of us" chat, right after the photos (its own chat only if there are no photos)
   var mine = g.closing ? { name: CONFIG.fromName, text: g.closing, color: "#f4c55a", me: true, read: false } : null;
   var FN = g.funny, funny = FN && FN.photos && FN.photos.length ? { name: CONFIG.fromName, color: "#f4c55a", me: true, group: true, scrap: true, caption: "",
-    pics: FN.photos.map(function (p) { return { src: p.src, cap: p.caption || "" }; }) } : null;
+    pics: FN.photos.map(function (p) { return { src: p.src, cap: p.caption || "", fx: p.fx || "" }; }) } : null;
   var funnyLine = funny && FN.text ? { name: CONFIG.fromName, text: FN.text, color: "#f4c55a", me: true, read: false } : null;   // your line comes first, then the photos
   if (gpItem) {                                       // in "All of us", after the group photos: your funny photos, then your closing line
     gpItem.afters = []; gpItem.shown = 0;
@@ -5268,7 +5312,7 @@ function liftSeq(pw, m, staged) {   // staged: each photo finishes loading just 
       dim.classList.add("on");
       liftOne(src, p, tilt, alive, function () {
         if (staged) dim.classList.remove("on");
-        if (staged && m.scrap && j < fr.length) src.classList.remove("active");
+        if (m.scrap) { src.classList.remove("active"); src.classList.add("piled"); }   // it lands on the pile
         setTimeout(one, staged ? 600 : 350);
       });
     }
@@ -5284,7 +5328,16 @@ function liftOne(src, p, tilt, alive, done) {
   big.innerHTML = '<span class="pf"><img alt=""></span><p class="cap"></p>';
   big.querySelector("img").src = p.src;
   var tp = src.querySelector(".tape"); if (tp) big.appendChild(tp.cloneNode(true));   // a taped photo keeps its tape as it lifts
-  var t = fillName(p.cap || ""), html = "", d = .75;      // the caption starts writing once it has lifted
+  var si = src.querySelector("img");
+  if (src.parentNode.classList.contains("scrap") && si && si.naturalWidth) {   // your funny photos: shown whole, in their own shape
+    var ratio = si.naturalHeight / si.naturalWidth, hr = host.getBoundingClientRect();
+    var iw = Math.min(hr.width * .78, 330) - 24, ih = iw * ratio, maxH = hr.height * .56;
+    if (ih > maxH) { ih = maxH; iw = ih / ratio; }
+    big.classList.add("whole"); big.style.width = (iw + 24).toFixed(0) + "px";
+    big.querySelector(".pf").style.paddingTop = (ratio * 100).toFixed(2) + "%";
+  }
+  var joke = p.fx || "", FXCAP = { flash: 1, filter: 2.6, rec: .9, edit: 3.1 };
+  var t = fillName(p.cap || ""), html = "", d = FXCAP[joke] || .75;   // the caption starts writing once it has lifted (after its joke)
   for (var i = 0; i < t.length; i++) {
     var c = t.charAt(i);
     if (c === " ") html += " ";
@@ -5305,11 +5358,66 @@ function liftOne(src, p, tilt, alive, done) {
   big.style.visibility = ""; src.style.visibility = "hidden";
   big.style.transition = ""; big.style.transform = "rotate(" + tilt + "deg)";
   nbRustle();
+  if (joke) { big.classList.add("fx-" + joke); funnyFx(big, joke, function () { return alive() && document.body.contains(big); }); }
   setTimeout(function () {
     if (!alive()) return;
-    big.style.transform = from();                       // and back into the fan
+    big.style.transform = from();                       // and back into the fan (or onto the pile)
     setTimeout(function () { src.style.visibility = ""; big.remove(); if (alive()) done(); }, 700);
   }, d * 1000 + 2600);
+}
+// the little jokes on your funny photos, one per caption
+function funnyFx(big, fx, ok) {
+  var pf = big.querySelector(".pf");
+  function later(ms, f) { setTimeout(function () { if (ok()) f(); }, ms); }
+  if (fx === "flash") {                               // Caught in 4K: a camera flash, and it snaps into focus
+    later(650, function () {
+      var fl = document.createElement("div"); fl.className = "cflash"; $("chat").appendChild(fl);
+      setTimeout(function () { fl.remove(); }, 700);
+      big.classList.add("shot"); fxClick();
+    });
+  } else if (fx === "filter") {                       // No filter: a pretty beauty filter… that pops off
+    var gl = document.createElement("div"); gl.className = "fxl glow";
+    gl.innerHTML = '<span class="fbadge">✨ Beauty mode</span>' +
+      ['<span class="spk" style="left:12%;top:22%">✨</span>', '<span class="spk" style="right:14%;top:38%;animation-delay:.3s">✨</span>',
+       '<span class="spk" style="left:24%;bottom:16%;animation-delay:.6s">✨</span>', '<span class="spk" style="right:22%;bottom:26%;animation-delay:.15s">💖</span>'].join("");
+    pf.appendChild(gl);
+    later(2100, function () { big.classList.add("pop"); fxPopSound(); });
+  } else if (fx === "rec") {                          // Rare footage: an old video recording
+    var sc = document.createElement("div"); sc.className = "fxl scan";
+    sc.innerHTML = '<span class="rec"><i></i>REC</span><span class="tc">00:00:00</span>';
+    pf.appendChild(sc);
+    var sec = 0, tc = sc.querySelector(".tc"), iv = setInterval(function () {
+      if (!ok()) { clearInterval(iv); return; }
+      sec++; tc.textContent = "00:00:" + (sec < 10 ? "0" : "") + sec;
+    }, 1000);
+  } else if (fx === "edit") {                         // Unedited: an editing toolbar slides in, shakes its head, and leaves
+    var ed = document.createElement("div"); ed.className = "cedit"; ed.innerHTML = "<span>✂️</span><span>🎨</span><span>✨</span><span>😎</span>";
+    pf.appendChild(ed);
+    later(900, function () { ed.classList.add("show"); });
+    later(1800, function () { ed.classList.add("no"); });
+    later(2500, function () { ed.classList.add("gone"); });
+  }
+}
+function fxClick() {                                  // a soft camera shutter
+  try {
+    if (!sfxOK()) return;
+    var t = audioCtx.currentTime;
+    [0, .07].forEach(function (o) {
+      var n = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+      n.buffer = noiseBuf(.05); f.type = "highpass"; f.frequency.value = 2500;
+      g.gain.setValueAtTime(.0001, t + o); g.gain.linearRampToValueAtTime(.12, t + o + .003); g.gain.exponentialRampToValueAtTime(.001, t + o + .04);
+      n.connect(f); f.connect(g); g.connect(audioCtx.destination); n.start(t + o);
+    });
+  } catch (e) {}
+}
+function fxPopSound() {                               // a little bubble "pop"
+  try {
+    if (!sfxOK()) return;
+    var t = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(500, t); o.frequency.exponentialRampToValueAtTime(1300, t + .08);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.06, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + .14);
+    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + .16);
+  } catch (e) {}
 }
 function chatConvo(k) {
   var m = chat.items[k], firstTime = m.group ? !m.opened : !m.read;
@@ -5350,11 +5458,16 @@ function chatShowMsg(k, fresh, mo) {
   if (m.group) {                                      // two polaroids drop in, blurred with a loading ring, then come into focus
     var pw = document.createElement("div"); pw.className = "pics n" + Math.min(4, m.pics.length) + (m.scrap ? " scrap" : "");
     m.pics.forEach(function (p, j) {
-      var f = document.createElement("button"); f.type = "button"; f.className = "cpola" + (fresh ? " drop loading" : "") + (fresh && m.scrap ? " wait" : "");
+      var f = document.createElement("button"); f.type = "button"; f.className = "cpola" + (fresh ? " drop loading" : "") + (fresh && m.scrap ? " wait" : "") + (!fresh && m.scrap ? " piled" : "");
       f.style.setProperty("--d", (j * .35).toFixed(2) + "s"); f.style.setProperty("--rd", (.3 + j * .7).toFixed(2) + "s");
       f.setAttribute("aria-label", "Open photo " + (j + 1) + " of " + m.pics.length);
       f.innerHTML = '<span class="pf"><img alt=""><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle class="fill" cx="18" cy="18" r="15"/></svg></span>';
-      var im = f.querySelector("img"); im.alt = p.cap || "Photo " + (j + 1); im.src = p.src;
+      var im = f.querySelector("img"); im.alt = p.cap || "Photo " + (j + 1);
+      if (m.scrap) im.onload = function () {           // its own shape (kept within sensible limits, so the strip stays tidy)
+        var r = im.naturalWidth ? im.naturalHeight / im.naturalWidth : 1;
+        f.querySelector(".pf").style.paddingTop = (Math.max(.7, Math.min(1.6, r)) * 100).toFixed(1) + "%";
+      };
+      im.src = p.src;
       if (m.scrap) {
         im.removeAttribute("src");
         if (j === 0) { f.classList.add("active"); im.src = p.src; }
