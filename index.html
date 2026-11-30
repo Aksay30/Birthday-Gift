@@ -1077,6 +1077,11 @@ body.reel-open .sound, body.overlay-open .sound { display: none; }
 /* inside a chat: a very faint birthday doodle wallpaper (cakes, balloons, stars, gifts, hearts) */
 .chat-body.convo { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='none' stroke='white' stroke-opacity='.06' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 52h34v-16H14z M14 44c6 4 11-4 17 0s11-4 17 0 M24 36v-7 M38 36v-7 M24 25c-1.5-2 1.5-4 0-6 M38 25c-1.5-2 1.5-4 0-6'/%3E%3Cpath d='M120 14c9 0 15 7 15 15s-7 16-15 16-15-8-15-16 6-15 15-15z M120 45l-2 4h4z M120 49c-4 8 4 12 0 22'/%3E%3Cpath d='M70 92l3.5 7.5 8 1-6 5.5 1.6 8-7.1-4-7.1 4 1.6-8-6-5.5 8-1z'/%3E%3Cpath d='M128 112h30v24h-30z M125 104h36v8h-36z M143 104v32 M143 104c-4-8-12-6-9 0 M143 104c4-8 12-6 9 0'/%3E%3Cpath d='M30 150c-6-5-12-9-12-15a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 6-6 10-12 15z'/%3E%3Cpath d='M95 40v6 M92 43h6 M160 70v6 M157 73h6 M60 165v6 M57 168h6 M100 160h.01 M170 160h.01 M10 100h.01'/%3E%3C/svg%3E") 0 0 / 180px 180px repeat, radial-gradient(60rem 40rem at 50% 0%, #1d1538 0%, #0f0b1d 70%); }
 .bubble.typing-b { padding: 2px; }
+.chat-sys { align-self: center; max-width: 86%; margin: 2px 0; font-size: 12px; line-height: 1.35; padding: 5px 12px; border-radius: 8px; text-align: center;
+  background: rgba(255,255,255,.06); color: #b9afd8; animation: msgIn .45s ease both; }
+.clift .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 6px; margin: -6px 0 0; padding: 0 8px 12px; }
+.clift .tags span { padding: 3px 9px; border-radius: 99px; background: #efe9ff; color: #4b3a86; font: 600 12px var(--body); white-space: nowrap;
+  opacity: 0; animation: inkIn .4s ease forwards; animation-delay: var(--d, 0s); }
 .chat-day { align-self: center; margin: 0 0 4px; font-size: 12px; padding: 5px 12px; border-radius: 8px; background: rgba(255,255,255,.08); color: #d6cdf3; }
 .cmsg { display: flex; gap: 8px; align-items: flex-end; max-width: min(88%, 420px); animation: msgIn .45s cubic-bezier(.2,1.3,.4,1) both; transform-origin: 0 100%; }
 @keyframes msgIn { from { opacity: 0; transform: translateY(14px) scale(.85); } }
@@ -1567,19 +1572,17 @@ var CONFIG = {
 
   // Gift two: messages from friends, shown one by one in the group chat, in this order.
   // Each friend shows as a coloured circle with her first letter.
-  wishes: [
-    { name: "Harini", text: "Happy birthday! (Replace with their message)" },
-    { name: "Indhu", text: "Many many happy returns of the day 🎂" },
-    { name: "Gopika", text: "Have the best year ever! Miss you 🤍" },
-    { name: "Aathmiga", text: "Happy birthday da! Party when we meet 🥳" },
-  ],
-  // After she has read every friend's chat, one more arrives: the group photo. Tapping it opens the photo
-  // full screen with the caption. Your own message comes after it. Leave photo "" to skip.
-  // "All of us": the group photos, sent in the chat as two polaroids. A caption per photo is optional ("" = none).
-  groupPhoto: { name: "All of us", caption: "From all of us",
-    photos: [ { src: "Photos/group1.jpg", caption: "Friends who feel like family" },
-              { src: "Photos/group2.jpg", caption: "The moments we'll smile about forever" },
-              { src: "Photos/group3.jpg", caption: "The kind of bond time can't change" } ] },
+  // Separate chats from friends (each: { name: "…", text: "…" }). Empty: gift 2 is just the "All of us" group.
+  wishes: [],
+  // "All of us": a group you made for her. It opens with "Aksay created the group" and "Aksay added …",
+  // the header lists the members, you wish her for everyone, then you send the group photos.
+  // Each photo is sent on its own, one after the other, by "from" (a member's name; leave it out and it comes from you).
+  // tags: the names shown under the photo when it lifts up (only the people really in it).
+  groupPhoto: { name: "All of us", caption: "Remember us? 🤍",
+    members: ["Harini", "Indhu", "Gopika", "Aathmiga"],
+    wish: "Happy birthday from all of us, {name} 🎉🎂",
+    photos: [ { src: "Photos/group1.jpg", from: "Harini", caption: "Friends who feel like family", tags: ["Harini", "Indhu", "Gopika", "Aathmiga", "Gowri"] },
+              { src: "Photos/group3.jpg", from: "Gopika", caption: "The kind of bond time can't change" } ] },
 
   // The quiz that unlocks box 3. Answers ignore capitals, spaces and punctuation.
   quiz: [
@@ -5107,7 +5110,15 @@ function openChat(i) {
   // the group photo, then your own message.
   var gpItem = null;
   if (GP && GP.photos && GP.photos.length) {
-    gpItem = { name: GP.name, color: "#c4b5fd", group: true, caption: GP.caption, pics: GP.photos.map(function (p) { return { src: p.src, cap: p.caption || "" }; }) };
+    gpItem = { name: GP.name, color: "#c4b5fd", group: true, caption: GP.caption, pics: GP.photos.map(function (p) { return { src: p.src, cap: p.caption || "", tags: p.tags || [], from: p.from || "" }; }) };
+    var me0 = { name: CONFIG.fromName, color: "#f4c55a", me: true };
+    gpItem.from = me0;                                // you send the group photos
+    gpItem.members = GP.members || [];
+    gpItem.posts = true; gpItem.postsShown = 0;       // the photos arrive one by one, each from its sender
+    if (GP.wish) gpItem.intro = {                     // the group is "made" in front of her, then your wish for everyone
+      sys: [CONFIG.fromName + ' created the group "' + GP.name + '"',
+            CONFIG.fromName + " added " + (gpItem.members.length ? gpItem.members.join(", ") + " and you" : "you")],
+      wish: { name: me0.name, color: me0.color, me: true, text: fillName(GP.wish) } };
     gpItem.text = gpText(gpItem); items.push(gpItem);
   }
   // your own message: the last bubble in the "All of us" chat, right after the photos (its own chat only if there are no photos)
@@ -5124,6 +5135,7 @@ function openChat(i) {
   } else if (mine) items.push(mine);
   items.forEach(function (m, k) { m.time = "12:" + (k < 10 ? "0" + k : k) + " am"; m.read = false; });
   if (gpItem && gpItem.afters) gpItem.afters.forEach(function (a) { a.time = "12:" + (items.length < 10 ? "0" : "") + items.length + " am"; });
+  if (gpItem && gpItem.intro) { gpItem.intro.wish.time = gpItem.time; gpItem.text = gpItem.from.name + ": " + gpItem.intro.wish.text; }
   chat = { g: g, run: run, items: items, F: F, arrived: 0, lateIn: 0, lateTimer: null, view: "list" };
   if (gpItem) gpItem.pics.slice().forEach(function (p) {   // a photo that isn't there is quietly left out; with none, so is the chat
     var pre = new Image();
@@ -5204,7 +5216,7 @@ function chatLateSoon(delay) {
   }, delay);
 }
 function avaFor(m) {
-  if (!m.group || m.me) return avatarEl(m.name, m.photo, m.color);   // your funny photos still show your own icon
+  if (!m.group || m.me || m.person) return avatarEl(m.name, m.photo, m.color);   // your funny photos still show your own icon
   var d = document.createElement("div"); d.className = "ava grp"; d.style.setProperty("--c", m.color);
   d.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><circle cx="16" cy="8" r="3.2"/>' +
     '<path d="M2 19c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6z"/><path d="M14.6 13.6c.4-.1.9-.2 1.4-.2 3.3 0 6 2.3 6 5.6h-6.4c0-2.1-.4-3.9-1-5.4z"/></svg>';
@@ -5241,9 +5253,16 @@ function chatHeader() {
     var m = chat.items[chat.view];
     $("chatName").textContent = m.name;
     stack.appendChild(avaFor(m));
-    sub.textContent = "online"; sub.className = "typing";
+    chatSubIdle();
   }
 }
+// under the chat's name: "online" for a person; the members for the group ("Aksay, Harini, … , You")
+function chatSubIdle() {
+  var sub = $("chatSub"), m = chat && typeof chat.view === "number" ? chat.items[chat.view] : null;
+  if (m && m.group && m.members && m.members.length) { sub.textContent = [CONFIG.fromName].concat(m.members, ["You"]).join(", "); sub.className = ""; }
+  else { sub.textContent = "online"; sub.className = "typing"; }
+}
+function chatSubSay(t) { var sub = $("chatSub"); sub.textContent = t; sub.className = "typing"; }
 function chatFooter() {
   var foot = $("chatFoot");
   var allDone = allReadSoFar() && chat.F + chat.lateIn >= chat.items.length;
@@ -5307,6 +5326,7 @@ function liftSeq(pw, m, staged) {   // staged: each photo finishes loading just 
       chat.lifting = false;
       dim.classList.remove("on"); setTimeout(function () { dim.remove(); }, 500);
       var k = chat.view;
+      if (m.onDone) { m.onDone(); return; }             // a friend's photo in the group: the next one follows
       setTimeout(function () { if (chat && typeof k === "number") chatAfter(k); }, 1200);   // all the photos seen: your next message follows in this chat
       return;
     }
@@ -5354,6 +5374,13 @@ function liftOne(src, p, tilt, alive, done) {
     else { html += '<span class="ch" style="--d:' + d.toFixed(2) + 's">' + esc(c) + '</span>'; d += .045; }
   }
   big.querySelector(".cap").innerHTML = '<span>' + html + '</span>';   // one line box, so the spaces between words stay
+  if (p.tags && p.tags.length) {                      // who's in it: little name tags, after the caption
+    var tg = document.createElement("p"); tg.className = "tags";
+    p.tags.forEach(function (n, i) {
+      var sp = document.createElement("span"); sp.textContent = "👤 " + n; sp.style.setProperty("--d", (d + .25 + i * .18).toFixed(2) + "s"); tg.appendChild(sp);
+    });
+    big.appendChild(tg); d += .25 + p.tags.length * .18;
+  }
   big.style.visibility = "hidden"; host.appendChild(big);
   var cr = host.getBoundingClientRect(), bw = big.offsetWidth, bh = big.offsetHeight;
   var fx = (cr.width - bw) / 2, fy = Math.max(64, (cr.height - bh) / 2 - 12);
@@ -5469,25 +5496,94 @@ function chatConvo(k) {
   chatHeader(); chatFooter();
   $("chatBack").focus();
   if (!firstTime || reducedMotion) { chatShowMsg(k, false); return; }
+  if (m.group && m.intro) { groupIntro(k, tok); return; }
   // the first time: "typing…" for a moment, then the message arrives
   var ty = document.createElement("div"); ty.className = "cmsg" + (m.me ? " mine" : "");
   ty.appendChild(avaFor(m));
   ty.insertAdjacentHTML("beforeend", '<div class="bubble typing-b" aria-label="' + esc(m.name) + ' is typing"><div class="dots"><i></i><i></i><i></i></div></div>');
   body.appendChild(ty);
-  $("chatSub").textContent = "typing…";
+  chatSubSay("typing…");
   setTimeout(function () {
     if (!chat || chat.convoTok !== tok || chat.view !== k) return;
-    ty.remove(); $("chatSub").textContent = "online";
+    ty.remove(); chatSubIdle();
     chatPop(); chatShowMsg(k, true);
   }, 1300);
 }
+// "All of us", the first time: the group is created, the members are added, you wish her, then send the photos
+function chatSysLine(t) {
+  var p = document.createElement("p"); p.className = "chat-sys"; p.textContent = t; $("chatBody").appendChild(p); return p;
+}
+function chatTypingRow(who, camera) {
+  var ty = document.createElement("div"); ty.className = "cmsg" + (who.me ? " mine" : "");
+  ty.appendChild(avaFor(who));
+  ty.insertAdjacentHTML("beforeend", '<div class="bubble typing-b" aria-hidden="true">' +
+    (camera ? '<div class="sending">📷</div>' : '<div class="dots"><i></i><i></i><i></i></div>') + '</div>');
+  $("chatBody").appendChild(ty);
+  try { ty.scrollIntoView({ block: "end", behavior: "smooth" }); } catch (e) {}
+  return ty;
+}
+function groupIntro(k, tok) {
+  var m = chat.items[k], I = m.intro, me = m.from, ty = null;
+  function live() { return chat && chat.convoTok === tok && chat.view === k; }
+  function at(ms, f) { setTimeout(function () { if (live()) f(); }, ms); }
+  at(300, function () { chatSysLine(I.sys[0]); });
+  at(1000, function () { chatSysLine(I.sys[1]); });
+  at(1900, function () { ty = chatTypingRow(me, false); chatSubSay(me.name + " is typing…"); });
+  at(3300, function () { ty.remove(); chatSubIdle(); chatPop(); chatShowMsg(k, true, I.wish); });
+  if (m.posts) { at(4400, function () { groupNext(k); }); return; }
+  at(4500, function () {
+    ty = chatTypingRow(me, true);
+    chatSubSay(me.name + " is sending " + (m.pics.length > 1 ? m.pics.length + " photos" : "a photo") + "…");
+  });
+  at(5900, function () { ty.remove(); chatSubIdle(); chatPop(); chatShowMsg(k, true); });
+}
+// one group photo as its own message from whoever sends it
+function groupPost(m, i) {
+  m.postObjs = m.postObjs || [];
+  if (!m.postObjs[i]) {
+    var p = m.pics[i], who = m.from, mi = p.from ? m.members.indexOf(p.from) : -1;
+    if (p.from) who = { name: p.from, color: CHAT_COLORS[(mi < 0 ? 0 : mi) % CHAT_COLORS.length] };
+    m.postObjs[i] = { name: who.name, color: who.color, me: !!who.me, person: true, group: true, pics: [p], caption: "", time: m.time };
+  }
+  return m.postObjs[i];
+}
+// the next group photo: "<name> is sending a photo…", it arrives, loads, lifts, settles; then the next, then your part
+function groupNext(k) {
+  var m = chat && chat.items[k];
+  if (!m || m.nextComing || chat.view !== k) return;
+  if (m.postsShown >= m.pics.length) { chatAfter(k); return; }
+  var tok = chat.convoTok, po = groupPost(m, m.postsShown);
+  m.nextComing = true;
+  var ty = chatTypingRow(po, true);
+  chatSubSay(po.name + " is sending a photo…");
+  setTimeout(function () {
+    m.nextComing = false;
+    if (!chat || chat.convoTok !== tok || chat.view !== k) return;
+    ty.remove(); chatSubIdle();
+    m.postsShown++;
+    po.onDone = function () { setTimeout(function () { if (chat && chat.convoTok === tok && chat.view === k) groupNext(k); }, 1000); };
+    chatPop(); chatShowMsg(k, true, po);
+  }, 1500);
+}
 function chatShowMsg(k, fresh, mo) {
   var m = mo || chat.items[k], body = $("chatBody"), tok = chat.convoTok;
-  var r = document.createElement("div"); r.className = "cmsg" + (m.me ? " mine" : "");
-  r.appendChild(avaFor(m));
-  var b = document.createElement("div"); b.className = "bubble"; b.style.setProperty("--c", m.color);
-  if (mo) {                                           // in the group chat: the sender's name on top, in their icon's colour
-    var who = document.createElement("div"); who.className = "who"; who.textContent = m.name; b.appendChild(who);
+  if (!mo && m.posts) {                               // "All of us": whatever she has already seen is simply there, then it carries on
+    if (m.intro) { chatSysLine(m.intro.sys[0]); chatSysLine(m.intro.sys[1]); chatShowMsg(k, false, m.intro.wish); }
+    for (var pi = 0; pi < m.postsShown; pi++) chatShowMsg(k, false, groupPost(m, pi));
+    for (var qi = 0; qi < m.shown; qi++) chatShowMsg(k, false, m.afters[qi]);
+    if (m.postsShown < m.pics.length || (m.afters && m.shown < m.afters.length))
+      setTimeout(function () { if (chat && chat.convoTok === tok && chat.view === k) groupNext(k); }, 1500);
+    return;
+  }
+  if (!mo && m.intro && !fresh) {                     // seen before: the group's start is simply there
+    chatSysLine(m.intro.sys[0]); chatSysLine(m.intro.sys[1]); chatShowMsg(k, false, m.intro.wish);
+  }
+  var sender = !mo && m.from ? m.from : m;            // the group photos are sent by you
+  var r = document.createElement("div"); r.className = "cmsg" + (sender.me ? " mine" : "");
+  r.appendChild(avaFor(sender));
+  var b = document.createElement("div"); b.className = "bubble"; b.style.setProperty("--c", sender.color);
+  if (mo || sender !== m) {                           // in the group chat: the sender's name on top, in their icon's colour
+    var who = document.createElement("div"); who.className = "who"; who.textContent = sender.name; b.appendChild(who);
   }
   if (m.group) {                                      // two polaroids drop in, blurred with a loading ring, then come into focus
     var pw = document.createElement("div"); pw.className = "pics n" + Math.min(4, m.pics.length) + (m.scrap ? " scrap" : "");
@@ -5524,8 +5620,8 @@ function chatShowMsg(k, fresh, mo) {
   if (tx.textContent) b.appendChild(tx);
   var tm = document.createElement("div"); tm.className = "time"; tm.textContent = m.time; b.appendChild(tm);
   r.appendChild(b); body.appendChild(r);
-  if (mo) { try { r.scrollIntoView({ block: "end", behavior: "smooth" }); } catch (e) { body.scrollTop = body.scrollHeight; } }
-  else body.scrollTop = 0;
+  if (mo || (fresh && m.intro)) { try { r.scrollIntoView({ block: "end", behavior: "smooth" }); } catch (e) { body.scrollTop = body.scrollHeight; } }
+  else if (!m.intro) body.scrollTop = 0;
   if (!mo && m.group && m.afters) {
     for (var q = 0; q < m.shown; q++) chatShowMsg(k, false, m.afters[q]);   // seen before: they're simply there
     if (m.shown < m.afters.length && !fresh) setTimeout(function () { if (chat && chat.convoTok === tok) chatAfter(k); }, 1500);   // photos already seen: the next comes now
@@ -5545,11 +5641,11 @@ function chatAfter(k) {
     (sending ? '<div class="sending">📷</div>' : '<div class="dots"><i></i><i></i><i></i></div>') + '</div>');
   body.appendChild(ty);
   try { ty.scrollIntoView({ block: "end", behavior: "smooth" }); } catch (e) {}
-  $("chatSub").textContent = a.name + " " + what;
+  chatSubSay(a.name + " " + what);
   setTimeout(function () {
     m.afterComing = false;
     if (!chat || chat.convoTok !== tok || chat.view !== k) return;
-    ty.remove(); $("chatSub").textContent = "online";
+    ty.remove(); chatSubIdle();
     m.shown++; a.read = true;
     var last = m.shown >= m.afters.length;
     if (last) m.read = true;
