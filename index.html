@@ -1258,6 +1258,18 @@ body.reel-open .sound, body.overlay-open .sound { display: none; }
 .covh { position: absolute; left: 5%; bottom: 6%; padding: 3px 9px; border-radius: 99px; background: rgba(20,16,36,.86); color: #ffb4a6;
   font: 700 11.5px var(--body); white-space: nowrap; opacity: 0; transform: translateY(6px); transition: opacity .35s ease, transform .35s ease; }
 .covh.on { opacity: 1; transform: none; }
+/* "Expression of the year": a spotlight, a drumroll, and a gold winner's rosette stamped onto the corner */
+.cspot { position: absolute; left: 50%; top: 50%; z-index: -1; width: 300vmax; height: 300vmax; margin: -150vmax 0 0 -150vmax; pointer-events: none;
+  opacity: 0; transition: opacity .7s ease; }
+.cspot.on { opacity: 1; }
+.cawd { position: absolute; z-index: 3; right: -20px; top: -24px; width: 96px; pointer-events: none; opacity: 0;
+  transform: scale(2.6) rotate(-40deg); filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); }
+.cawd.in { animation: awdStamp .55s cubic-bezier(.3,1.5,.5,1) forwards; }
+@keyframes awdStamp { 0% { opacity: 0; transform: scale(2.6) rotate(-40deg); } 55% { opacity: 1; transform: scale(.92) rotate(-8deg); } 100% { opacity: 1; transform: scale(1) rotate(-12deg); } }
+.cawd.in .shine { animation: awdShine 1.6s ease .6s; }
+@keyframes awdShine { 0% { transform: translateX(-70px) rotate(25deg); } 100% { transform: translateX(90px) rotate(25deg); } }
+.clift.hit { animation: awdBump .35s ease; }
+@keyframes awdBump { 40% { margin-top: 4px; } }
 .cedit { position: absolute; left: 50%; bottom: 10px; display: flex; gap: 14px; padding: 7px 14px; border-radius: 99px; background: rgba(20,16,36,.86);
   font-size: 18px; line-height: 1; opacity: 0; transform: translate(-50%, 160%); transition: transform .45s cubic-bezier(.3,1.3,.5,1), opacity .3s ease; }
 .cedit.show { opacity: 1; transform: translate(-50%, 0); }
@@ -1572,9 +1584,10 @@ var CONFIG = {
       funny: { text: "Evidence that you're not always this pretty 😂\nYour other side, the one I love just as much.",
         // fx: a little joke while each photo is up: "flash" (camera flash), "filter" (beauty filter that pops off),
         // "rec" (old video recording), "edit" (an editing toolbar that gives up), "crack" (the camera lens cracks),
-        // "faint" (a little cartoon camera sees the photo, overheats, its lens pops out and it faints). Leave fx out for none.
+        // "faint" (a little cartoon camera sees the photo, overheats, its lens pops out and it faints),
+        // "award" (spotlight, drumroll, a gold winner's rosette stamps onto the corner, gold confetti). Leave fx out for none.
         photos: [ { src: "Photos/funny1.jpg", caption: "Caught in 4K 📸", fx: "flash" }, { src: "Photos/funny2.jpeg", caption: "No filter", fx: "filter" },
-                  { src: "Photos/funny3.jpg", caption: "Rare footage", fx: "rec" }, { src: "Photos/funny4.jpg", caption: "This one breaks the camera 😂", fx: "faint" } ] },
+                  { src: "Photos/funny3.jpg", caption: "Rare footage", fx: "rec" }, { src: "Photos/funny4.jpg", caption: "Expression of the year 🏆", fx: "award" } ] },
     },
     {
       tag: "For your heart",
@@ -1597,7 +1610,7 @@ var CONFIG = {
       ].join("\n"),
       // After the kavidhai: a short message and birthday wish. {name} becomes friendName.
       wishTitle: "For you, {name} 🧡",
-      message: "I hope you get all the happiness you deserve and more. Keep chasing your dreams, collecting beautiful memories, and being the person you are.\nSome wishes don't need to be said every day; mine will always be for your happiness 🧡",
+      message: "I hope you get all the happiness you deserve and more. Keep chasing your dreams, collecting beautiful memories, and being the person you are.\nSome wishes don't need to be said every day; mine will always be for your happiness",
     },
   ],
 
@@ -1722,14 +1735,14 @@ var confetti = (function () {
     bits = bits.filter(function (b) { return b.y < c.height + 40 && b.life < 400; });
     if (bits.length) requestAnimationFrame(tick); else { running = false; ctx.clearRect(0, 0, c.width, c.height); }
   }
-  return function (x, y, n) {
+  return function (x, y, n, pal) {                   // pal: optional colours (e.g. all gold)
     if (reducedMotion) return;
     var d = devicePixelRatio;
     for (var i = 0; i < n; i++) {
       var a = Math.random() * 6.283, v = 4 + Math.random() * 9;
       bits.push({ x: x * d, y: y * d, vx: Math.cos(a) * v * d, vy: (Math.sin(a) * v - 6) * d,
         w: (6 + Math.random() * 6) * d, h: (3 + Math.random() * 4) * d, r: Math.random() * 3, vr: (Math.random() - .5) * .3,
-        c: colors[(Math.random() * colors.length) | 0], life: 0 });
+        c: (pal || colors)[(Math.random() * (pal || colors).length) | 0], life: 0 });
     }
     if (!running) { running = true; requestAnimationFrame(tick); }
   };
@@ -3692,7 +3705,8 @@ var BDAY = (function () {
     15: [["F4","A4","C5"],3], 19: [["C4","E4","G4"],3], 22: [["G4","B4","D5"],1.5], 24: [["C4","E4","G4"],3] };   // soft chords, an octave lower
   var MEL = [["G4",.75],["G4",.25],["A4",1],["G4",1],["C5",1],["B4",2],["G4",.75],["G4",.25],["A4",1],["G4",1],["D5",1],["C5",2],
     ["G4",.75],["G4",.25],["G5",1],["E5",1],["C5",1],["B4",1],["A4",2],["F5",.75],["F5",.25],["E5",1],["C5",1],["D5",1],["C5",3]];
-  var BEAT = .5, B = { on: false, last: false, idx: 0, next: 0, timer: 0, master: null, bus: null };
+  var BEAT = .5, B = { on: false, last: false, idx: 0, next: 0, timer: 0, master: null, bus: null, stopAt: -1 };
+  var PHRASE_END = [6, 12, 19, 25];                   // where each line of the song ends ("…to you", "…to you", "…dear …", "…to you")
   function key(f, t, len, v) {                       // one soft piano note: a quick touch, a ringing fade, let go at its end
     [[1, 1, .9], [2, .4, .3], [3, .15, .2]].forEach(function (p) {
       var o = audioCtx.createOscillator(), g = audioCtx.createGain();
@@ -3705,6 +3719,7 @@ var BDAY = (function () {
   function pump() {                                  // schedules the next notes a little ahead, so they stay perfectly in time
     var ahead = audioCtx.currentTime + .6;
     while (B.next < ahead) {
+      if (B.stopAt >= 0 && B.idx >= B.stopAt) { clearInterval(B.timer); return; }   // finishing: the line is complete
       if (B.idx >= MEL.length) { if (B.last) { clearInterval(B.timer); return; } B.idx = 0; B.next += BEAT * 1.5; }   // a breath, then again
       var k = B.idx, n = MEL[B.idx++];
       key(N[n[0]], B.next, n[1] * BEAT, .12);
@@ -3721,18 +3736,27 @@ var BDAY = (function () {
         m.gain.setValueAtTime(0, audioCtx.currentTime); m.gain.linearRampToValueAtTime(BDAY_VOL.soft, audioCtx.currentTime + 1.5);
         d.delayTime.value = .3; fb.gain.value = .18;   // a light echo, like a piano in a quiet room
         bus.connect(m); bus.connect(d); d.connect(fb); fb.connect(d); fb.connect(m); m.connect(audioCtx.destination);
-        B.master = m; B.bus = bus; B.on = true; B.last = false; B.idx = 0; B.next = audioCtx.currentTime + .15;
+        B.master = m; B.bus = bus; B.on = true; B.last = false; B.stopAt = -1; B.idx = 0; B.next = audioCtx.currentTime + .15;
         FW_DUCK = .45;                                 // fireworks stay soft and distant under the tune
         pump(); B.timer = setInterval(pump, 120);
       } catch (e) { B.on = false; }
     },
     brighter: function () { if (B.on) B.master.gain.setTargetAtTime(BDAY_VOL.full, audioCtx.currentTime, .7); },
-    finish: function (onEnd) {                       // the fireworks are over: the tune fades away with them, straight away
+    finish: function (onEnd) {                       // it finishes the line it is on, fading gently into its last note
       if (!B.on) { if (onEnd) onEnd(); return; }
       B.on = false; B.last = true;
-      var m = B.master;
-      m.gain.cancelScheduledValues(audioCtx.currentTime); m.gain.setTargetAtTime(0, audioCtx.currentTime, .25);
-      setTimeout(function () { clearInterval(B.timer); try { m.disconnect(); } catch (e) {} FW_DUCK = 1; if (onEnd) onEnd(); }, 1200);
+      var m = B.master, now = audioCtx.currentTime, end = MEL.length;
+      for (var i = 0; i < PHRASE_END.length; i++) if (PHRASE_END[i] >= B.idx) { end = PHRASE_END[i]; break; }
+      B.stopAt = end;
+      var rest = Math.max(0, B.next - now);            // time until the end of this line
+      for (var j = B.idx; j < end; j++) rest += MEL[j][1] * BEAT;
+      if (rest > 5) { rest = 2.5; B.stopAt = B.idx; }  // (a line that is still long: just a soft fade)
+      var fade = rest + 1.6;                          // the last note rings out as it fades
+      var g0 = m.gain.value;
+      m.gain.cancelScheduledValues(now); m.gain.setValueAtTime(g0, now);
+      m.gain.linearRampToValueAtTime(g0 * .55, now + Math.max(.3, rest * .7));
+      m.gain.linearRampToValueAtTime(0, now + fade);
+      setTimeout(function () { clearInterval(B.timer); try { m.disconnect(); } catch (e) {} FW_DUCK = 1; if (onEnd) onEnd(); }, fade * 1000 + 200);
     }
   };
 })();
@@ -5398,7 +5422,7 @@ function liftOne(src, p, tilt, alive, done, gentle) {
     big.classList.add("whole"); big.style.width = (iw + 24).toFixed(0) + "px";
     big.querySelector(".pf").style.paddingTop = (ratio * 100).toFixed(2) + "%";
   }
-  var joke = p.fx || "", FXCAP = { flash: 1, filter: 2.6, rec: .9, edit: 3.1, crack: 1.7, faint: 4.3 };
+  var joke = p.fx || "", FXCAP = { flash: 1, filter: 2.6, rec: .9, edit: 3.1, crack: 1.7, faint: 4.3, award: 3.1 };
   var t = fillName(p.cap || ""), html = "", d = FXCAP[joke] || .75;   // the caption starts writing once it has lifted (after its joke)
   for (var i = 0; i < t.length; i++) {
     var c = t.charAt(i);
@@ -5430,6 +5454,7 @@ function liftOne(src, p, tilt, alive, done, gentle) {
   if (joke) { big.classList.add("fx-" + joke); funnyFx(big, joke, function () { return alive() && document.body.contains(big); }); }
   setTimeout(function () {
     if (!alive()) return;
+    var spx = big.querySelector(".cspot"); if (spx) { spx.style.transition = "opacity .2s ease"; spx.classList.remove("on"); }   // the spotlight goes off first
     big.style.transform = from();                       // and back into the fan (or onto the pile)
     setTimeout(function () { src.style.visibility = ""; big.remove(); if (alive()) done(); }, UP * 1000);
   }, (d + (gentle ? UP - .7 : 0)) * 1000 + HOLD);
@@ -5489,6 +5514,35 @@ function funnyFx(big, fx, ok) {
     later(2900, function () { w.classList.add("pop"); fxBoing(); });
     later(3500, function () { w.classList.remove("hot"); w.classList.add("faint"); fxFaint(); });
     later(3950, function () { lab.classList.add("on"); });
+  } else if (fx === "award") {                       // Expression of the year: spotlight, drumroll, the winner's rosette, gold confetti
+    var bw = big.offsetWidth, bh = big.offsetHeight, R = Math.round(Math.sqrt(bw * bw + bh * bh) / 2);
+    var sp = document.createElement("div"); sp.className = "cspot";
+    sp.style.background = "radial-gradient(circle, rgba(255,236,180,.16) 0, rgba(255,236,180,.05) " + R + "px, rgba(6,4,18,.66) " + (R + 110) + "px)";
+    big.appendChild(sp);
+    var sc = "", n = 18;                              // the rosette's scalloped edge
+    for (var i = 0; i < n; i++) { var a = i / n * 6.2832; sc += '<circle cx="' + (50 + 33 * Math.cos(a)).toFixed(1) + '" cy="' + (46 + 33 * Math.sin(a)).toFixed(1) + '" r="8.5"/>'; }
+    var aw = document.createElement("div"); aw.className = "cawd";
+    aw.innerHTML = '<svg viewBox="0 0 100 132" aria-hidden="true"><defs>' +
+      '<linearGradient id="awG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b0"/><stop offset=".45" stop-color="#f4c55a"/><stop offset="1" stop-color="#c98a1c"/></linearGradient>' +
+      '<clipPath id="awC"><circle cx="50" cy="46" r="30"/></clipPath></defs>' +
+      '<path d="M30 66 L18 124 L33 114 L42 128 L50 72 Z" fill="#d94f6a"/><path d="M70 66 L82 124 L67 114 L58 128 L50 72 Z" fill="#b8344f"/>' +
+      '<g fill="#e2a93a">' + sc + '</g><circle cx="50" cy="46" r="33" fill="#e2a93a"/>' +
+      '<circle cx="50" cy="46" r="29" fill="url(#awG)" stroke="#fff6d6" stroke-width="1.5"/>' +
+      '<g clip-path="url(#awC)"><rect class="shine" x="40" y="-10" width="12" height="120" fill="rgba(255,255,255,.55)" transform="translate(-70 0) rotate(25)"/></g>' +
+      '<text x="50" y="35" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="800" font-size="9" letter-spacing="1.5" fill="#7a4a0c">WINNER</text>' +
+      '<text x="50" y="59" text-anchor="middle" font-size="22">🏆</text>' +
+      '<text x="50" y="70" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="800" font-size="7.5" letter-spacing="1" fill="#7a4a0c">' + new Date().getFullYear() + '</text>' +
+      '</svg>';
+    big.appendChild(aw);
+    later(450, function () { sp.classList.add("on"); fxDrumroll(); });
+    later(2050, function () {
+      aw.classList.add("in"); big.classList.add("hit"); fxTada();
+      setTimeout(function () {
+        if (!ok()) return;
+        var r = aw.getBoundingClientRect();
+        confetti(r.left + r.width / 2, r.top + r.height * .35, 70, ["#f4c55a", "#ffe08a", "#fff3c4", "#e2a93a", "#ffffff"]);
+      }, 180);
+    });
   } else if (fx === "edit") {                         // Unedited: an editing toolbar slides in, shakes its head, and leaves
     var ed = document.createElement("div"); ed.className = "cedit"; ed.innerHTML = "<span>✂️</span><span>🎨</span><span>✨</span><span>😎</span>";
     pf.appendChild(ed);
@@ -5541,6 +5595,32 @@ function fxFaint() {                                  // …and it faints: a lit
     o.type = "sine"; o.frequency.setValueAtTime(760, t); o.frequency.exponentialRampToValueAtTime(190, t + .55);
     g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.05, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .6);
     o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + .65);
+  } catch (e) {}
+}
+function fxDrumroll() {                               // a soft drumroll that builds for about 1.5 s
+  try {
+    if (!sfxOK()) return;
+    var t0 = audioCtx.currentTime, f = audioCtx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1400; f.Q.value = .7; f.connect(audioCtx.destination);
+    for (var i = 0; i < 32; i++) {
+      var t = t0 + i * .048, n = audioCtx.createBufferSource(), g = audioCtx.createGain(), v = .015 + .055 * i / 31;
+      n.buffer = noiseBuf(.05); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .003); g.gain.exponentialRampToValueAtTime(.001, t + .045);
+      n.connect(g); g.connect(f); n.start(t);
+    }
+  } catch (e) {}
+}
+function fxTada() {                                   // …and the winner: a soft cymbal and a bright chord
+  try {
+    if (!sfxOK()) return;
+    var t = audioCtx.currentTime, n = audioCtx.createBufferSource(), hf = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+    n.buffer = noiseBuf(1.2); hf.type = "highpass"; hf.frequency.value = 5000;
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.07, t + .005); g.gain.exponentialRampToValueAtTime(.001, t + 1.1);
+    n.connect(hf); hf.connect(g); g.connect(audioCtx.destination); n.start(t);
+    [523.25, 659.25, 783.99, 1046.5].forEach(function (fq, i) {
+      var o = audioCtx.createOscillator(), og = audioCtx.createGain(), s = t + .02 + i * .045;
+      o.type = "triangle"; o.frequency.value = fq;
+      og.gain.setValueAtTime(.0001, s); og.gain.linearRampToValueAtTime(.035, s + .01); og.gain.exponentialRampToValueAtTime(.0005, s + 1.1);
+      o.connect(og); og.connect(audioCtx.destination); o.start(s); o.stop(s + 1.15);
+    });
   } catch (e) {}
 }
 function fxPopSound() {                               // a little bubble "pop"
