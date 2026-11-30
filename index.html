@@ -5135,14 +5135,14 @@ function openChat(i) {
   } else if (mine) items.push(mine);
   items.forEach(function (m, k) { m.time = "12:" + (k < 10 ? "0" + k : k) + " am"; m.read = false; });
   if (gpItem && gpItem.afters) gpItem.afters.forEach(function (a) { a.time = "12:" + (items.length < 10 ? "0" : "") + items.length + " am"; });
-  if (gpItem && gpItem.intro) { gpItem.intro.wish.time = gpItem.time; gpItem.text = gpItem.from.name + ": " + gpItem.intro.wish.text; }
+  if (gpItem && gpItem.intro) { gpItem.intro.wish.time = gpItem.time; gpItem.text = gpItem.from.name + " added you"; }   // in the list, before she opens it
   chat = { g: g, run: run, items: items, F: F, arrived: 0, lateIn: 0, lateTimer: null, view: "list" };
   if (gpItem) gpItem.pics.slice().forEach(function (p) {   // a photo that isn't there is quietly left out; with none, so is the chat
     var pre = new Image();
     pre.onerror = function () {
       if (!chat || chat.run !== run) return;
       var j = gpItem.pics.indexOf(p); if (j >= 0) gpItem.pics.splice(j, 1);
-      gpItem.text = gpText(gpItem);
+      if (!gpItem.intro) gpItem.text = gpText(gpItem);
       var k = chat.items.indexOf(gpItem);
       if (!gpItem.pics.length && k >= 0 && k - chat.F >= chat.lateIn) {
         if (mine) chat.items.splice(k, 1, mine); else chat.items.splice(k, 1);   // no photos: your message comes as its own chat
@@ -5344,7 +5344,7 @@ function liftSeq(pw, m, staged) {   // staged: each photo finishes loading just 
         if (staged) dim.classList.remove("on");
         if (m.scrap) { src.classList.remove("active"); src.classList.add("piled"); }   // it lands on the pile
         setTimeout(one, staged ? 600 : 350);
-      });
+      }, m.person);                                     // a friend's group photo: lifted slowly and gently
     }
     if (staged && src.classList.contains("loading")) {          // this one's turn: its ring fills, it comes into focus, then lifts
       src.style.setProperty("--rd", "0s"); src.classList.remove("wait");
@@ -5353,7 +5353,8 @@ function liftSeq(pw, m, staged) {   // staged: each photo finishes loading just 
   }
   one();
 }
-function liftOne(src, p, tilt, alive, done) {
+function liftOne(src, p, tilt, alive, done, gentle) {
+  var UP = gentle ? 1.3 : .7, HOLD = gentle ? 3800 : 2600;   // seconds to lift / ms to stay up after the caption
   var host = $("chat"), big = document.createElement("div"); big.className = "clift"; big.setAttribute("aria-hidden", "true");
   big.innerHTML = '<span class="pf"><img alt=""></span><p class="cap"></p>';
   big.querySelector("img").src = p.src;
@@ -5393,14 +5394,14 @@ function liftOne(src, p, tilt, alive, done) {
   }
   big.style.transition = "none"; big.style.transform = from(); void big.offsetWidth;
   big.style.visibility = ""; src.style.visibility = "hidden";
-  big.style.transition = ""; big.style.transform = "rotate(" + tilt + "deg)";
+  big.style.transition = gentle ? "transform " + UP + "s cubic-bezier(.25,1,.4,1)" : ""; big.style.transform = "rotate(" + tilt + "deg)";
   nbRustle();
   if (joke) { big.classList.add("fx-" + joke); funnyFx(big, joke, function () { return alive() && document.body.contains(big); }); }
   setTimeout(function () {
     if (!alive()) return;
     big.style.transform = from();                       // and back into the fan (or onto the pile)
-    setTimeout(function () { src.style.visibility = ""; big.remove(); if (alive()) done(); }, 700);
-  }, d * 1000 + 2600);
+    setTimeout(function () { src.style.visibility = ""; big.remove(); if (alive()) done(); }, UP * 1000);
+  }, (d + (gentle ? UP - .7 : 0)) * 1000 + HOLD);
 }
 // the little jokes on your funny photos, one per caption
 function funnyFx(big, fx, ok) {
@@ -5529,8 +5530,8 @@ function groupIntro(k, tok) {
   at(300, function () { chatSysLine(I.sys[0]); });
   at(1000, function () { chatSysLine(I.sys[1]); });
   at(1900, function () { ty = chatTypingRow(me, false); chatSubSay(me.name + " is typing…"); });
-  at(3300, function () { ty.remove(); chatSubIdle(); chatPop(); chatShowMsg(k, true, I.wish); });
-  if (m.posts) { at(4400, function () { groupNext(k); }); return; }
+  at(3300, function () { ty.remove(); chatSubIdle(); chatPop(); m.text = me.name + ": " + I.wish.text; chatShowMsg(k, true, I.wish); });
+  if (m.posts) { at(6300, function () { groupNext(k); }); return; }   // a calm pause after your wish
   at(4500, function () {
     ty = chatTypingRow(me, true);
     chatSubSay(me.name + " is sending " + (m.pics.length > 1 ? m.pics.length + " photos" : "a photo") + "…");
@@ -5560,10 +5561,10 @@ function groupNext(k) {
     m.nextComing = false;
     if (!chat || chat.convoTok !== tok || chat.view !== k) return;
     ty.remove(); chatSubIdle();
-    m.postsShown++;
-    po.onDone = function () { setTimeout(function () { if (chat && chat.convoTok === tok && chat.view === k) groupNext(k); }, 1000); };
+    m.postsShown++; m.text = po.name + ": 📷 Photo";    // the chat list shows the latest message
+    po.onDone = function () { setTimeout(function () { if (chat && chat.convoTok === tok && chat.view === k) groupNext(k); }, 2200); };
     chatPop(); chatShowMsg(k, true, po);
-  }, 1500);
+  }, 2500);
 }
 function chatShowMsg(k, fresh, mo) {
   var m = mo || chat.items[k], body = $("chatBody"), tok = chat.convoTok;
@@ -5605,11 +5606,12 @@ function chatShowMsg(k, fresh, mo) {
       if (m.scrap) f.insertAdjacentHTML("afterbegin", '<span class="tape t' + (j % 4 + 1) + '"></span>');
       f.addEventListener("click", function () { liftSeq(pw, m); });   // a tap plays the photos again
       pw.appendChild(f);
-      if (fresh && !m.scrap) setTimeout(function () { if (chat && chat.convoTok === tok) f.classList.remove("loading"); }, 1800 + j * 700);
+      if (m.person) f.style.setProperty("--rd", ".6s");
+      if (fresh && !m.scrap) setTimeout(function () { if (chat && chat.convoTok === tok) f.classList.remove("loading"); }, (m.person ? 2800 : 1800) + j * 700);
     });
     b.classList.add("pics-b"); b.appendChild(pw);
     if (fresh && m.scrap) setTimeout(function () { if (chat && chat.convoTok === tok) liftSeq(pw, m, true); }, 1200);   // one at a time: loads, lifts, then the next
-    else if (fresh) setTimeout(function () { if (chat && chat.convoTok === tok) liftSeq(pw, m); }, 1800 + (m.pics.length - 1) * 700 + 900);
+    else if (fresh) setTimeout(function () { if (chat && chat.convoTok === tok) liftSeq(pw, m); }, (m.person ? 2800 + 1500 : 1800 + 900) + (m.pics.length - 1) * 700);
   }
   if (m.photo) {
     var img = new Image(); img.className = "att"; img.alt = "Photo from " + m.name;
