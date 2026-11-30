@@ -1094,6 +1094,8 @@ body.reel-open .sound, body.overlay-open .sound { display: none; }
 .bubble .who + .txt { padding-top: 1px; }           /* the message sits right under the sender's name */
 .dots { display: flex; gap: 5px; padding: 12px 14px; }
 .dots i { width: 8px; height: 8px; border-radius: 50%; background: #b9afd8; animation: dot 1s ease-in-out infinite; }
+.sending { padding: 7px 14px; font-size: 20px; line-height: 1; animation: sendPulse 1s ease-in-out infinite; }
+@keyframes sendPulse { 50% { transform: scale(.85); opacity: .6; } }
 .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
 @keyframes dot { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-5px); opacity: 1; } }
 .chat-foot {
@@ -1529,7 +1531,7 @@ var CONFIG = {
       // Title above the list of chats. {name} becomes friendName.
       groupName: "Birthday wishes for {name} 🎉",
       // Your own message. It arrives as a new chat only after all the friends' chats are read. Leave "" to skip it.
-      closing: "All these people, all this love, all for you.\nOne more surprise left.",
+      closing: "All these people, all this love, all for you ❤️\nOne more surprise left.",
       // Your funny photos, sent by you in "All of us" after the group photos and before your closing line.
       // A caption per photo is optional ("" = none); it writes itself on the polaroid as the photo lifts.
       funny: { text: "Evidence that you're not always this pretty 😂\nYour other side, the one I love just as much.",
@@ -5537,10 +5539,13 @@ function chatAfter(k) {
   m.afterComing = true;
   var ty = document.createElement("div"); ty.className = "cmsg mine";
   ty.appendChild(avaFor(a));
-  ty.insertAdjacentHTML("beforeend", '<div class="bubble typing-b" aria-label="' + esc(a.name) + ' is typing"><div class="dots"><i></i><i></i><i></i></div></div>');
+  var sending = a.group && a.pics && a.pics.length;   // photos on the way: "sending 4 photos…" with a little camera, like a real chat
+  var what = sending ? "is sending " + (a.pics.length > 1 ? a.pics.length + " photos" : "a photo") + "…" : "is typing…";
+  ty.insertAdjacentHTML("beforeend", '<div class="bubble typing-b" aria-label="' + esc(a.name) + " " + what + '">' +
+    (sending ? '<div class="sending">📷</div>' : '<div class="dots"><i></i><i></i><i></i></div>') + '</div>');
   body.appendChild(ty);
   try { ty.scrollIntoView({ block: "end", behavior: "smooth" }); } catch (e) {}
-  $("chatSub").textContent = a.name + " is typing…";
+  $("chatSub").textContent = a.name + " " + what;
   setTimeout(function () {
     m.afterComing = false;
     if (!chat || chat.convoTok !== tok || chat.view !== k) return;
