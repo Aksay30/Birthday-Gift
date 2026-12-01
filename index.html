@@ -5394,7 +5394,7 @@ function liftSeq(pw, m, staged) {   // staged: each photo finishes loading just 
       Array.prototype.forEach.call(fr, function (e) { e.classList.remove("active"); });
       src.classList.add("active");
       var nextImg = src.querySelector("img");
-      if (!nextImg.src) nextImg.src = p.src;
+      if (!nextImg.hasAttribute("src")) nextImg.src = p.src;
     }
     function up() {
       if (!alive()) return;
