@@ -1529,7 +1529,7 @@ var CONFIG = {
   // .jpg, .jpeg, .png or .webp all work (capital letters too): the page tries each one.
   photoSeconds: 4.5,             // used only if the song can't play; with the song, photos are timed to end with it
   photos: [
-    { src: "Photos/photo1.jpg", caption: "The very first one" },
+    { src: "Photos/photo1.jpg", caption: "Effortlessly beautiful" },
     { src: "Photos/photo2.jpg", caption: "That smile, though" },
     { src: "Photos/photo3.jpeg", caption: "Happiness looks good on you" },
     { src: "Photos/photo4.jpg", caption: "The trip we still talk about" },
@@ -5808,7 +5808,7 @@ function chatAfter(k) {
     ty.remove(); chatSubIdle();
     m.shown++; a.read = true;
     var last = m.shown >= m.afters.length;
-    if (last) { m.read = true; setTimeout(function () { if (chat && chat.convoTok === tok && chat.view === k) { chatFooter(); $("chatFoot").classList.add("appear"); } }, 1800); }   // then "Back to the boxes"
+    if (last) { m.read = true; setTimeout(function () { if (chat && chat.convoTok === tok && chat.view === k) { chatFooter(); $("chatFoot").classList.add("appear"); } }, 2800); }   // then "Back to the boxes"
     m.text = a.name + ": " + (a.group ? String(a.caption || gpText(a)) : String(a.text)).replace(/\s+/g, " ");   // the chat list shows your latest line
     chatPop();
     chatShowMsg(k, true, a);                          // funny photos: they drop in and lift one by one, then the next message follows
